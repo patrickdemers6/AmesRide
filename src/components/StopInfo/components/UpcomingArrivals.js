@@ -11,6 +11,7 @@ import {
   userSettingsState,
 } from '../../../state/atoms';
 import { upcomingArrivalsSorted } from '../../../state/selectors';
+import { getAmesMinutesSinceMidnight } from '../amesTime';
 
 const UpcomingArrivals = () => {
   const upcomingArrivals = useRecoilValue(upcomingArrivalsSorted);
@@ -24,6 +25,7 @@ const UpcomingArrivals = () => {
 
   let renderArrivals = [];
   if (upcomingArrivals && !loadingArrivals) {
+    const nowMinutes = getAmesMinutesSinceMidnight(new Date());
     renderArrivals = upcomingArrivals.map((arrival) => {
       const r = data.routes[data.trips[arrival.trip_id].route_id];
 
@@ -33,11 +35,6 @@ const UpcomingArrivals = () => {
       const minutes = Number(arrival.arrival_time?.minutes);
       if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return null;
 
-      // Compare minutes since midnight. Building a Date here was wrong on
-      // Hermes: the clock looked right, but the timestamp was already past,
-      // so every row fell through to "arriving".
-      const now = new Date();
-      const nowMinutes = now.getHours() * 60 + now.getMinutes();
       let diffMins = hours * 60 + minutes - nowMinutes;
       if (diffMins < -12 * 60) diffMins += 24 * 60;
       if (diffMins > 180) return null;
